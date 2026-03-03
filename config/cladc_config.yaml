@@ -1,0 +1,57 @@
+# CLAD-C Benchmark Configuration
+benchmark:
+  name: "CLAD-C"
+  data_root: "/workspace/data/CLAD-C"  # Path to CLAD-C dataset
+  clad_repo_root: "/workspace/CLAD" # Change this to your CLAD repository root
+  num_tasks: 6  # Official CLAD-C has 6 temporal tasks
+  num_classes_per_task: 7  # CLAD-C has 7 classes total
+  total_classes: 7  # first one is unused
+
+  # CLAD-C Challenge Rule used by the RL parameter budget
+  max_params_ratio: 1.05  # 105% of initial model params
+
+training:
+  batch_size: 10  # 10 as per CLAD-C challenge
+  epochs_per_task: 70
+  learning_rate: 0.0001
+  optimizer: "adamw"
+  weight_decay: 0.01
+  eval_frequency: 10  # Evaluate every N epochs
+  rl_decision_frequency_epochs: 5  # RL agent makes decisions every N epochs
+  use_amp: true  # Enable automatic mixed precision on CUDA
+
+  # Gradient accumulation
+  use_gradient_accumulation: true  # Enable gradient accumulation
+  accumulation_steps: 4  # Effective batch size = batch_size * accumulation_steps
+
+  # Class-Balanced Loss
+  cb_beta: 0.99  # Class-balanced loss beta
+
+replay_buffer:
+  enabled: true  # Enable/disable replay buffer
+  initial_size: 900  # Start near max for better rare class coverage
+  max_size: 1000  # CLAD-C challenge limit
+  samples_per_class: 200
+  distillation_temp: 1.5
+  replay_batch_size: 32
+
+data_loading:
+  num_workers: 8  # Parallel data loading
+  pin_memory: true  # Faster CPU->GPU transfer
+  prefetch_factor: 4  # Prefetch batches
+
+rl_agent:
+  algorithm: "dqn"  # "dqn" or "ppo"
+  learning_rate: 0.0003
+  gamma: 0.99
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+
+reward:
+  rho: 10.0  # Accuracy weight
+  lambda_memory: 0.1  # Memory penalty weight
+  lambda_compute: 0.05  # Compute penalty weight
+  forgetting_penalty: 5.0  # Forgetting penalty weight
+
+logging:
+  save_dir: "./checkpoints/cladc"
